@@ -1,6 +1,7 @@
 import { dependants, type Index } from './graphe'
 import { texteLisible } from './filtres'
 import Pastilles from './Pastilles'
+import Repliable from './Repliable'
 
 interface Props {
   index: Index
@@ -43,9 +44,11 @@ export default function EcranImpact({ index, id, retour, marquerModifie }: Props
 
       {niveaux.map((n) => (
         <section className="carte" key={n}>
-          <h2>
-            Niveau {n} <small className="discret">{n === 1 ? 'le citent directement' : `par ricochet`}</small>
-          </h2>
+          <Repliable
+            ouvert={n === 1}
+            titre={`Niveau ${n}`}
+            resume={`· ${liste.filter((d) => d.niveau === n).length} · ${n === 1 ? 'le citent directement' : 'par ricochet'}`}
+          >
           <ul className="points">
             {liste
               .filter((d) => d.niveau === n)
@@ -60,6 +63,7 @@ export default function EcranImpact({ index, id, retour, marquerModifie }: Props
                 </li>
               ))}
           </ul>
+          </Repliable>
         </section>
       ))}
     </>

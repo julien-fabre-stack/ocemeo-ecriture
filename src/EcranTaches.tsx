@@ -10,6 +10,7 @@ interface Props {
 
 export default function EcranTaches({ taches, voirImpact }: Props) {
   const [tout, setTout] = useState(false)
+  const [ouverte, setOuverte] = useState<number | null>(null)
   const visibles = tout ? taches : taches.slice(0, 5)
 
   return (
@@ -19,26 +20,32 @@ export default function EcranTaches({ taches, voirImpact }: Props) {
         <p className="ok">Rien d’urgent : tout est validé ou classé.</p>
       ) : (
         <ol className="taches">
-          {visibles.map((t, i) => (
-            <li key={i}>
-              <small className={`priorite p${t.priorite}`}>{LIBELLES_PRIORITE[t.priorite]}</small>
-              <p className="raison">{t.raison}</p>
-              {t.point && (
-                <>
-                  <Pastilles point={t.point} />
-                  <p className="resume">{texteLisible(t.point.texte)}</p>
-                  <small className="discret">
-                    {t.point.id ? `#${t.point.id}` : 'sans identifiant'} · {t.point.fiche} · ligne {t.point.ligne}
-                  </small>
-                  {t.point.id && (
-                    <button className="lien" onClick={() => voirImpact(t.point!.id!)}>
-                      impact →
-                    </button>
-                  )}
-                </>
-              )}
-            </li>
-          ))}
+          {visibles.map((t, i) => {
+            const deplie = ouverte === i
+            return (
+              <li key={i} onClick={() => t.point && setOuverte(deplie ? null : i)}>
+                <small className={`priorite p${t.priorite}`}>{LIBELLES_PRIORITE[t.priorite]}</small>
+                <p className="raison">
+                  {t.raison}
+                  {t.point && <span className={`chevron ${deplie ? 'ouvert' : ''}`}> ›</span>}
+                </p>
+                {t.point && deplie && (
+                  <div onClick={(e) => e.stopPropagation()}>
+                    <Pastilles point={t.point} />
+                    <p>{texteLisible(t.point.texte)}</p>
+                    <small className="discret">
+                      {t.point.id ? `#${t.point.id}` : 'sans identifiant'} · {t.point.fiche} · ligne {t.point.ligne}
+                    </small>
+                    {t.point.id && (
+                      <button className="lien" onClick={() => voirImpact(t.point!.id!)}>
+                        impact →
+                      </button>
+                    )}
+                  </div>
+                )}
+              </li>
+            )
+          })}
         </ol>
       )}
       {taches.length > 5 && (

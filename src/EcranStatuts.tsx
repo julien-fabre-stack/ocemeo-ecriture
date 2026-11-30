@@ -3,6 +3,7 @@ import { compterParStatut, filtrerPoints, optionsDeFiltre, texteLisible, TOUS_ST
 import type { Index } from './graphe'
 import Pastilles, { classeStatut as classe, ETIQUETTES } from './Pastilles'
 import type { Point, Statut } from './parseur'
+import Repliable from './Repliable'
 
 interface Props {
   points: Point[]
@@ -25,6 +26,56 @@ export default function EcranStatuts({ points, index, voirImpact }: Props) {
   )
   const compte = useMemo(() => compterParStatut(perimetre), [perimetre])
   const visibles = useMemo(() => filtrerPoints(perimetre, { statuts }), [perimetre, statuts])
+
+  // Les points regroupés par section, chaque section repliable.
+  const groupes = useMemo(() => {
+    const parCle = new Map<string, { cle: string; fiche: string; section: string; points: Point[] }>()
+    for (const p of visibles) {
+      const cle = `${p.fiche}|${p.section}`
+      if (!parCle.has(cle)) parCle.set(cle, { cle, fiche: p.fiche, section: p.section, points: [] })
+      parCle.get(cle)!.points.push(p)
+    }
+    return [...parCle.values()]
+  }, [visibles])
+  // Quand un filtre change, les sections reprennent leur état par défaut.
+  const signature = [statuts.join(','), fiche, arc, personnage].join('|')
+
+  const lignePoint = (p: Point) => {
+    const cle = `${p.fiche}:${p.ligne}`
+    const deplie = ouvert === cle
+    return (
+      <li key={cle} onClick={() => setOuvert(deplie ? null : cle)}>
+        <Pastilles point={p} />
+        <p className={deplie ? '' : 'resume'}>{texteLisible(p.texte)}</p>
+        {deplie && (
+          <div className="details">
+            {p.details.map((d, i) => (
+              <p key={i}>{texteLisible(d)}</p>
+            ))}
+            <small>
+              {[p.id ? `#${p.id}` : 'sans identifiant', p.section, p.arc && `arc ${p.arc}`, p.personnage, p.fiche, `ligne ${p.ligne}`]
+                .filter(Boolean)
+                .join(' · ')}
+              {p.statutHerite && p.statut !== 'sans statut' && ' · statut hérité du titre'}
+            </small>
+            {p.id && index.parId.get(p.id) === p && (
+              <button
+                className="bouton impact"
+                onClick={(e) => {
+                  e.stopPropagation()
+                  voirImpact(p.id!)
+                }}
+              >
+                Impact : {index.citePar.get(p.id)?.length ?? 0} citation
+                {(index.citePar.get(p.id)?.length ?? 0) > 1 ? 's' : ''} directe
+                {(index.citePar.get(p.id)?.length ?? 0) > 1 ? 's' : ''} →
+              </button>
+            )}
+          </div>
+        )}
+      </li>
+    )
+  }
 
   const basculer = (s: Statut) =>
     setStatuts((actuels) => (actuels.includes(s) ? actuels.filter((x) => x !== s) : [...actuels, s]))
@@ -77,44 +128,16 @@ export default function EcranStatuts({ points, index, voirImpact }: Props) {
         )}
       </p>
 
-      <ul className="points">
-        {visibles.map((p) => {
-          const cle = `${p.fiche}:${p.ligne}`
-          const deplie = ouvert === cle
-          return (
-            <li key={cle} onClick={() => setOuvert(deplie ? null : cle)}>
-              <Pastilles point={p} />
-              <p className={deplie ? '' : 'resume'}>{texteLisible(p.texte)}</p>
-              {deplie && (
-                <div className="details">
-                  {p.details.map((d, i) => (
-                    <p key={i}>{texteLisible(d)}</p>
-                  ))}
-                  <small>
-                    {[p.id ? `#${p.id}` : 'sans identifiant', p.section, p.arc && `arc ${p.arc}`, p.personnage, p.fiche, `ligne ${p.ligne}`]
-                      .filter(Boolean)
-                      .join(' · ')}
-                    {p.statutHerite && p.statut !== 'sans statut' && ' · statut hérité du titre'}
-                  </small>
-                  {p.id && index.parId.get(p.id) === p && (
-                    <button
-                      className="bouton impact"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        voirImpact(p.id!)
-                      }}
-                    >
-                      Impact : {index.citePar.get(p.id)?.length ?? 0} citation
-                      {(index.citePar.get(p.id)?.length ?? 0) > 1 ? 's' : ''} directe
-                      {(index.citePar.get(p.id)?.length ?? 0) > 1 ? 's' : ''} →
-                    </button>
-                  )}
-                </div>
-              )}
-            </li>
-          )
-        })}
-      </ul>
+      {groupes.map((g) => (
+        <Repliable
+          key={`${g.cle}|${signature}`}
+          ouvert={visibles.length <= 12}
+          titre={g.section || 'Sans section'}
+          resume={`· ${g.points.length}${options.fiches.length > 1 ? ` · ${g.fiche}` : ''}`}
+        >
+          <ul className="points">{g.points.map(lignePoint)}</ul>
+        </Repliable>
+      ))}
     </section>
   )
 }

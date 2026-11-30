@@ -1,5 +1,6 @@
 import type { Index } from './graphe'
 import { texteLisible } from './filtres'
+import Repliable from './Repliable'
 import type { Reverification } from './reverifications'
 
 interface Props {
@@ -18,13 +19,12 @@ export default function CarteReverifications({ liste, index, basculer, supprimer
         const faits = r.items.filter((i) => i.fait).length
         const fini = faits === r.items.length
         return (
-          <div className="reverif" key={r.cle}>
-            <p>
-              <strong>#{r.source} modifié</strong>{' '}
-              <span className="discret">
-                · {faits}/{r.items.length} · {new Date(r.creeeLe).toLocaleDateString('fr-FR')}
-              </span>
-            </p>
+          <Repliable
+            key={r.cle}
+            memoire={`reverif:${r.cle}`}
+            titre={`#${r.source} modifié`}
+            resume={`· ${faits}/${r.items.length} · ${new Date(r.creeeLe).toLocaleDateString('fr-FR')}`}
+          >
             <ul className="cases">
               {r.items.map((i) => {
                 const p = index.parId.get(i.id)
@@ -45,7 +45,7 @@ export default function CarteReverifications({ liste, index, basculer, supprimer
             <button className={`bouton ${fini ? 'principal' : ''}`} onClick={() => supprimer(r.cle)}>
               {fini ? 'Terminé' : 'Abandonner cette liste'}
             </button>
-          </div>
+          </Repliable>
         )
       })}
     </section>
