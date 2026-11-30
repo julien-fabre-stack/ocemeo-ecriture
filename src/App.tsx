@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { chargerFiches, enregistrerFiche, retirerFiche, type FicheStockee } from './bibliotheque'
 import CarteReverifications from './CarteReverifications'
+import CarteSynchro from './CarteSynchro'
 import EcranCarte from './EcranCarte'
 import EcranImpact from './EcranImpact'
 import EcranStatuts from './EcranStatuts'
@@ -18,6 +19,15 @@ import {
   type Reverification,
 } from './reverifications'
 import { demanderStockagePersistant, type EtatStockage } from './stockage'
+import {
+  chargerConfig,
+  derniereSynchro,
+  enregistrerConfig,
+  ErreurSynchro,
+  oublierConfig,
+  synchroniser,
+  type ConfigSynchro,
+} from './synchro'
 import { listerTaches } from './taches'
 import { analyserTruby } from './truby'
 
@@ -40,9 +50,60 @@ export default function App() {
   const [reverifs, setReverifs] = useState<Reverification[]>([])
   const [impact, setImpact] = useState<string | null>(null)
   const [onglet, setOnglet] = useState<Onglet>('accueil')
+  const [config, setConfig] = useState<ConfigSynchro | null>(null)
+  const [derniere, setDerniere] = useState<string | null>(null)
+  const [enSynchro, setEnSynchro] = useState(false)
   const champ = useRef<HTMLInputElement>(null)
+  const synchroEnCours = useRef(false)
 
   const recharger = useCallback(() => chargerFiches().then(setStockees), [])
+
+  const lancerSynchro = useCallback(
+    async (c: ConfigSynchro, discret: boolean) => {
+      if (synchroEnCours.current) return
+      synchroEnCours.current = true
+      setEnSynchro(true)
+      try {
+        const bilan = await synchroniser(c)
+        await recharger()
+        setDerniere((await derniereSynchro()) ?? null)
+        const changements = [
+          ...bilan.telechargees.map((n) => `${n} mise à jour`),
+          ...bilan.retirees.map((n) => `${n} retirée`),
+        ]
+        if (changements.length) setMessage({ type: 'ok', texte: changements.join(' · ') })
+        else if (!discret) setMessage({ type: 'ok', texte: 'Déjà à jour.' })
+      } catch (e) {
+        setMessage({ type: 'erreur', texte: e instanceof ErreurSynchro ? e.message : 'Synchronisation impossible.' })
+      } finally {
+        synchroEnCours.current = false
+        setEnSynchro(false)
+      }
+    },
+    [recharger],
+  )
+
+  // Synchronisation à l'ouverture, puis à chaque retour au premier plan (au plus une fois par minute).
+  useEffect(() => {
+    let actuelle: ConfigSynchro | undefined
+    let derniereFois = 0
+    const tenter = () => {
+      if (!actuelle || Date.now() - derniereFois < 60_000) return
+      derniereFois = Date.now()
+      lancerSynchro(actuelle, true)
+    }
+    Promise.all([chargerConfig(), derniereSynchro()])
+      .then(([c, d]) => {
+        actuelle = c
+        setConfig(c ?? null)
+        setDerniere(d ?? null)
+        tenter()
+      })
+      .catch(() => undefined)
+    const surRetour = () => document.visibilityState === 'visible' && tenter()
+    document.addEventListener('visibilitychange', surRetour)
+    return () => document.removeEventListener('visibilitychange', surRetour)
+  }, [lancerSynchro])
 
   useEffect(() => {
     recharger().catch(() => setStockees([]))
@@ -182,6 +243,24 @@ export default function App() {
   else if (onglet === 'carte') contenu = <EcranCarte points={points} index={index} voirImpact={voirImpact} />
   else
     contenu = (
+      <>
+      <CarteSynchro
+        config={config}
+        derniere={derniere}
+        enCours={enSynchro}
+        enregistrer={async (c) => {
+          await enregistrerConfig(c)
+          setConfig(c)
+          lancerSynchro(c, false)
+        }}
+        synchroniser={() => config && lancerSynchro(config, false)}
+        oublier={async () => {
+          await oublierConfig()
+          setConfig(null)
+          setDerniere(null)
+          setMessage({ type: 'ok', texte: 'Clé effacée de ce téléphone. Les fiches restent.' })
+        }}
+      />
       <section className="carte">
         <h2>Fiches</h2>
         {fiches.length === 0 && <p className="discret">Aucune fiche importée.</p>}
@@ -191,7 +270,8 @@ export default function App() {
               <span>
                 <strong>{f.titre}</strong>
                 <small>
-                  {f.nom} · {f.points.length} points
+                  {f.nom} · {f.points.length} points ·{' '}
+                  {stockees?.find((x) => x.nom === f.nom)?.source === 'github' ? 'GitHub' : 'importée'}
                 </small>
               </span>
               <button className={`bouton ${aRetirer === f.nom ? 'danger' : ''}`} onClick={() => retirer(f.nom)}>
@@ -207,6 +287,7 @@ export default function App() {
         </p>
         <p className="discret">Version {__VERSION__}</p>
       </section>
+      </>
     )
 
   return (

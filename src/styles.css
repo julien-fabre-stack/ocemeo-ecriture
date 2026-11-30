@@ -588,3 +588,22 @@ footer p {
 .raison .chevron {
   font-size: 1.1rem;
 }
+
+/* --- Synchronisation --- */
+
+.choix input {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--texte);
+  background: #202a32;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.55rem;
+  margin: 0.2rem 0 0.6rem;
+  min-height: 44px;
+  width: 100%;
+}
+
+.bouton:disabled {
+  opacity: 0.45;
+}

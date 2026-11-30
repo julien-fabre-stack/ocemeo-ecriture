@@ -2,7 +2,7 @@
 
 Le Fil, l'outil d'écriture d'Ocemeo : une PWA qui lit des fiches scénario en Markdown, sur téléphone, hors connexion.
 
-**Ce dépôt ne contient que l'appli, vide de tout contenu.** Les fiches sont importées dans l'appli et restent sur le téléphone. L'appli n'envoie rien nulle part : aucun suivi, aucun rapport d'erreurs.
+**Ce dépôt ne contient que l'appli, vide de tout contenu.** Les fiches viennent d'un dépôt privé séparé (dossier `fiches/`), lu avec une clé en lecture seule gardée sur le téléphone, ou d'un import manuel. L'appli ne parle qu'à `api.github.com` : aucun suivi, aucun rapport d'erreurs.
 
 ## Pile
 
