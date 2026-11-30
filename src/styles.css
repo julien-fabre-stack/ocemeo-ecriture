@@ -276,3 +276,72 @@ footer {
 footer p {
   margin: 0 0 0.25rem;
 }
+
+/* --- Impact et revérifications --- */
+
+.retour {
+  display: block;
+  padding: 0 0 0.75rem;
+  min-height: 44px;
+}
+
+.large {
+  width: 100%;
+  margin-top: 0.5rem;
+}
+
+.bouton.impact {
+  margin-top: 0.6rem;
+  width: 100%;
+}
+
+.carte h2 small {
+  font-weight: 400;
+  font-size: 0.8rem;
+}
+
+.reverif + .reverif {
+  border-top: 1px solid #24303a;
+  margin-top: 0.75rem;
+  padding-top: 0.5rem;
+}
+
+.cases {
+  list-style: none;
+  margin: 0.25rem 0 0.6rem;
+  padding: 0;
+}
+
+.cases li {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  padding: 0.45rem 0;
+}
+
+.cases li.fait > span:last-child {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+
+.case {
+  flex: 0 0 26px;
+  height: 26px;
+  border: 2px solid var(--discret);
+  border-radius: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.problemes {
+  margin: 0;
+  padding-left: 1.1rem;
+  color: var(--alerte);
+}
+
+.problemes li {
+  margin: 0.3rem 0;
+}

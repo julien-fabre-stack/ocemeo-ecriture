@@ -1,6 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { chargerFiches, enregistrerFiche, retirerFiche, type FicheStockee } from './bibliotheque'
+import CarteReverifications from './CarteReverifications'
+import EcranImpact from './EcranImpact'
 import EcranStatuts from './EcranStatuts'
+import { citentUnObsolete, dependants, indexer } from './graphe'
+import {
+  ajouterReverification,
+  basculerItem,
+  chargerReverifications,
+  supprimerReverification,
+  type Reverification,
+} from './reverifications'
 import { estFichierMarkdown } from './fichier'
 import { lireFiche } from './parseur'
 import { demanderStockagePersistant, type EtatStockage } from './stockage'
@@ -12,12 +22,15 @@ export default function App() {
   const [stockage, setStockage] = useState<EtatStockage | null>(null)
   const [message, setMessage] = useState<Message | null>(null)
   const [aRetirer, setARetirer] = useState<string | null>(null)
+  const [reverifs, setReverifs] = useState<Reverification[]>([])
+  const [impact, setImpact] = useState<string | null>(null)
   const champ = useRef<HTMLInputElement>(null)
 
   const recharger = useCallback(() => chargerFiches().then(setStockees), [])
 
   useEffect(() => {
     recharger().catch(() => setStockees([]))
+    chargerReverifications().then(setReverifs).catch(() => setReverifs([]))
     demanderStockagePersistant()
       .then(setStockage)
       .catch(() => setStockage('indisponible'))
@@ -25,6 +38,28 @@ export default function App() {
 
   const fiches = useMemo(() => (stockees ?? []).map((f) => lireFiche(f.nom, f.contenu)), [stockees])
   const points = useMemo(() => fiches.flatMap((f) => f.points), [fiches])
+  const index = useMemo(() => indexer(points), [points])
+  const obsoletes = useMemo(() => citentUnObsolete(index, points), [index, points])
+
+  async function marquerModifie(id: string) {
+    const point = index.parId.get(id)
+    const items = dependants(index, id)
+      .filter((d) => d.point.id)
+      .map((d) => ({ id: d.point.id!, niveau: d.niveau, fait: false }))
+    setReverifs(await ajouterReverification({ source: id, sourceTexte: point?.texte ?? '', items }))
+    setImpact(null)
+    window.scrollTo(0, 0)
+    const sansId = dependants(index, id).length - items.length
+    setMessage({
+      type: 'ok',
+      texte: `${items.length} point${items.length > 1 ? 's' : ''} à revérifier.${sansId ? ` ${sansId} sans identifiant, non listé${sansId > 1 ? 's' : ''}.` : ''}`,
+    })
+  }
+
+  function voirImpact(id: string) {
+    setImpact(id)
+    window.scrollTo(0, 0)
+  }
 
   async function importer(fichiers: FileList | null) {
     if (!fichiers?.length) return
@@ -86,7 +121,9 @@ export default function App() {
         </p>
       )}
 
-      {stockees === null ? (
+      {impact ? (
+        <EcranImpact index={index} id={impact} retour={() => setImpact(null)} marquerModifie={marquerModifie} />
+      ) : stockees === null ? (
         <p className="discret">Chargement…</p>
       ) : stockees.length === 0 ? (
         <section className="carte">
@@ -95,6 +132,12 @@ export default function App() {
         </section>
       ) : (
         <>
+          <CarteReverifications
+            liste={reverifs}
+            index={index}
+            basculer={async (cle, id) => setReverifs(await basculerItem(cle, id))}
+            supprimer={async (cle) => setReverifs(await supprimerReverification(cle))}
+          />
           <section className="carte">
             <h2>Fiches</h2>
             <ul className="fiches">
@@ -113,7 +156,30 @@ export default function App() {
               ))}
             </ul>
           </section>
-          <EcranStatuts points={points} />
+          {(index.liensCasses.length > 0 || index.doublons.length > 0 || obsoletes.length > 0) && (
+            <section className="carte">
+              <h2>À corriger dans la fiche</h2>
+              <ul className="problemes">
+                {obsoletes.map((o) => (
+                  <li key={`o-${o.point.fiche}-${o.point.ligne}-${o.cible.id}`}>
+                    <strong>#{o.point.id ?? `ligne ${o.point.ligne}`}</strong> cite #{o.cible.id}, qui est obsolète.
+                  </li>
+                ))}
+                {index.liensCasses.map((l) => (
+                  <li key={`l-${l.point.fiche}-${l.point.ligne}-${l.cible}`}>
+                    <strong>#{l.point.id ?? `ligne ${l.point.ligne}`}</strong> cite #{l.cible}, qui n’existe pas.
+                  </li>
+                ))}
+                {index.doublons.map((d) => (
+                  <li key={`d-${d.id}`}>
+                    <strong>#{d.id}</strong> est utilisé {d.points.length} fois (
+                    {d.points.map((p) => `${p.fiche} l.${p.ligne}`).join(', ')}).
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          <EcranStatuts points={points} index={index} voirImpact={voirImpact} />
         </>
       )}
 
