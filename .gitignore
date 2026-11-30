@@ -1,0 +1,11 @@
+node_modules
+dist
+dev-dist
+*.local
+.DS_Store
+
+# Le lore ne va jamais sur GitHub : aucune fiche dans le dépôt.
+# Seule exception : la fiche de test fictive, dans src/fixtures/.
+*.md
+!README.md
+!src/fixtures/*.md

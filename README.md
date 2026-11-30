@@ -1,1 +1,25 @@
-# ocemeo-ecriture-
+# ocemeo-ecriture
+
+Outil d'écriture d'Ocemeo : une PWA qui lit des fiches scénario en Markdown, sur téléphone, hors connexion.
+
+**Ce dépôt ne contient que l'appli, vide de tout contenu.** Les fiches sont importées dans l'appli et restent sur le téléphone. L'appli n'envoie rien nulle part : aucun suivi, aucun rapport d'erreurs.
+
+## Pile
+
+React + TypeScript + Vite, vite-plugin-pwa, idb-keyval, parseur maison, Vitest. Déploiement par GitHub Actions vers GitHub Pages.
+
+## Commandes
+
+```
+npm install
+npm run dev      # développement
+npm test         # tests
+npm run build    # construction
+```
+
+## Conventions de la fiche
+
+- Statuts : `[validé]`, `[à confirmer]`, `[ouvert]`, `[idée]`, `[obsolète]`.
+- Identifiant d'un point : `{#id}` en fin de ligne. Lien : `[[id]]`. Pilier : `[pilier]`.
+- L'arc et le personnage se déduisent des titres parents.
+- Un point sans `{#id}` est listé et compté, mais ne peut pas être cité.
