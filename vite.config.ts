@@ -37,9 +37,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['apple-touch-icon.png', 'favicon.png'],
       manifest: {
-        name: 'Ocemeo — outil d’écriture',
-        short_name: 'Ocemeo',
-        description: 'Lit les fiches scénario d’Ocemeo, hors connexion.',
+        name: 'Le Fil — outil d’écriture d’Ocemeo',
+        short_name: 'Le Fil',
+        description: 'Lit les fiches scénario d’Ocemeo, hors connexion, pour ne plus perdre le fil.',
         lang: 'fr',
         display: 'standalone',
         orientation: 'portrait',
