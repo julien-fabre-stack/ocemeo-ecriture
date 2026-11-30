@@ -532,3 +532,59 @@ footer p {
   border-top: 1px solid #24303a;
   padding-top: 0.5rem;
 }
+
+/* --- Dépliants --- */
+
+.repliable + .repliable {
+  border-top: 1px solid #24303a;
+}
+
+.repliable-tete {
+  width: 100%;
+  font: inherit;
+  color: var(--texte);
+  background: none;
+  border: 0;
+  padding: 0.5rem 0;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.repliable-titre {
+  font-weight: 700;
+  font-size: 1.05rem;
+}
+
+.repliable .repliable .repliable-titre {
+  font-size: 0.95rem;
+}
+
+.repliable-titre small {
+  font-weight: 400;
+  font-size: 0.82rem;
+}
+
+.chevron {
+  display: inline-block;
+  color: var(--discret);
+  font-size: 1.4rem;
+  line-height: 1;
+  transition: transform 0.15s;
+}
+
+.repliable.deplie > .repliable-tete .chevron,
+.chevron.ouvert {
+  transform: rotate(90deg);
+}
+
+.repliable-corps {
+  padding-bottom: 0.5rem;
+}
+
+.raison .chevron {
+  font-size: 1.1rem;
+}

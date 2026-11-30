@@ -9,6 +9,7 @@ import EcranTruby from './EcranTruby'
 import { estFichierMarkdown } from './fichier'
 import { citentUnObsolete, dependants, indexer } from './graphe'
 import { lireFiche } from './parseur'
+import Repliable from './Repliable'
 import {
   ajouterReverification,
   basculerItem,
@@ -152,7 +153,7 @@ export default function App() {
         <EcranTaches taches={taches} voirImpact={voirImpact} />
         {aCorriger > 0 && (
           <section className="carte">
-            <h2>À corriger dans la fiche</h2>
+            <Repliable memoire="a-corriger" titre="À corriger dans la fiche" resume={`· ${aCorriger}`}>
             <ul className="problemes">
               {obsoletes.map((o) => (
                 <li key={`o-${o.point.fiche}-${o.point.ligne}-${o.cible.id}`}>
@@ -171,6 +172,7 @@ export default function App() {
                 </li>
               ))}
             </ul>
+            </Repliable>
           </section>
         )}
       </>
