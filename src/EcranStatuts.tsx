@@ -1,0 +1,113 @@
+import { useMemo, useState } from 'react'
+import { compterParStatut, filtrerPoints, optionsDeFiltre, texteLisible, TOUS_STATUTS } from './filtres'
+import type { Point, Statut } from './parseur'
+
+const ETIQUETTES: Record<Statut, string> = {
+  validé: 'Validé',
+  'à confirmer': 'À confirmer',
+  ouvert: 'Ouvert',
+  idée: 'Idée',
+  obsolète: 'Obsolète',
+  'sans statut': 'Sans statut',
+}
+
+const classe = (s: Statut) => 'statut-' + s.replace(/\s/g, '-').normalize('NFD').replace(/[̀-ͯ]/g, '')
+
+export default function EcranStatuts({ points }: { points: Point[] }) {
+  const [statuts, setStatuts] = useState<Statut[]>([])
+  const [fiche, setFiche] = useState('')
+  const [arc, setArc] = useState('')
+  const [personnage, setPersonnage] = useState('')
+  const [ouvert, setOuvert] = useState<string | null>(null)
+
+  const options = useMemo(() => optionsDeFiltre(points), [points])
+  // Les compteurs suivent les filtres fiche, arc et personnage, mais pas le filtre de statut.
+  const perimetre = useMemo(
+    () => filtrerPoints(points, { statuts: [], fiche, arc, personnage }),
+    [points, fiche, arc, personnage],
+  )
+  const compte = useMemo(() => compterParStatut(perimetre), [perimetre])
+  const visibles = useMemo(() => filtrerPoints(perimetre, { statuts }), [perimetre, statuts])
+
+  const basculer = (s: Statut) =>
+    setStatuts((actuels) => (actuels.includes(s) ? actuels.filter((x) => x !== s) : [...actuels, s]))
+
+  const choix = (libelle: string, valeur: string, changer: (v: string) => void, liste: string[]) =>
+    liste.length > 0 && (
+      <label className="choix">
+        <span>{libelle}</span>
+        <select value={valeur} onChange={(e) => changer(e.target.value)}>
+          <option value="">Tous</option>
+          {liste.map((v) => (
+            <option key={v} value={v}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+    )
+
+  return (
+    <section className="carte">
+      <h2>Statuts</h2>
+
+      <div className="compteurs">
+        {TOUS_STATUTS.filter((s) => s !== 'sans statut' || compte[s] > 0).map((s) => (
+          <button
+            key={s}
+            className={`compteur ${classe(s)} ${statuts.includes(s) ? 'actif' : ''}`}
+            onClick={() => basculer(s)}
+            aria-pressed={statuts.includes(s)}
+          >
+            <strong>{compte[s]}</strong>
+            <span>{ETIQUETTES[s]}</span>
+          </button>
+        ))}
+      </div>
+
+      <div className="filtres">
+        {options.fiches.length > 1 && choix('Fiche', fiche, setFiche, options.fiches)}
+        {choix('Arc', arc, setArc, options.arcs)}
+        {choix('Personnage', personnage, setPersonnage, options.personnages)}
+      </div>
+
+      <p className="discret">
+        {visibles.length} point{visibles.length > 1 ? 's' : ''}
+        {statuts.length > 0 && (
+          <button className="lien" onClick={() => setStatuts([])}>
+            tout afficher
+          </button>
+        )}
+      </p>
+
+      <ul className="points">
+        {visibles.map((p) => {
+          const cle = `${p.fiche}:${p.ligne}`
+          const deplie = ouvert === cle
+          return (
+            <li key={cle} onClick={() => setOuvert(deplie ? null : cle)}>
+              <div className="ligne-point">
+                <span className={`pastille ${classe(p.statut)}`}>{ETIQUETTES[p.statut]}</span>
+                {p.pilier && <span className="pastille pilier">Pilier</span>}
+              </div>
+              <p className={deplie ? '' : 'resume'}>{texteLisible(p.texte)}</p>
+              {deplie && (
+                <div className="details">
+                  {p.details.map((d, i) => (
+                    <p key={i}>{texteLisible(d)}</p>
+                  ))}
+                  <small>
+                    {[p.id ? `#${p.id}` : 'sans identifiant', p.section, p.arc && `arc ${p.arc}`, p.personnage, p.fiche, `ligne ${p.ligne}`]
+                      .filter(Boolean)
+                      .join(' · ')}
+                    {p.statutHerite && p.statut !== 'sans statut' && ' · statut hérité du titre'}
+                  </small>
+                </div>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+    </section>
+  )
+}

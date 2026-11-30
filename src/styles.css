@@ -70,3 +70,209 @@ footer {
   font-size: 0.85rem;
   text-align: center;
 }
+
+/* --- Import et fiches --- */
+
+.entete {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.bouton {
+  font: inherit;
+  font-size: 0.9rem;
+  color: var(--texte);
+  background: #24303a;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.55rem 0.9rem;
+  min-height: 44px;
+}
+
+.bouton.principal {
+  background: var(--accent);
+  color: #06201c;
+  font-weight: 600;
+}
+
+.bouton.danger {
+  background: #b5533c;
+}
+
+.lien {
+  font: inherit;
+  color: var(--accent);
+  background: none;
+  border: 0;
+  padding: 0 0 0 0.5rem;
+}
+
+.message {
+  border-radius: 10px;
+  padding: 0.7rem 0.9rem;
+  margin: 0 0 0.75rem;
+  font-size: 0.9rem;
+}
+
+.message.ok {
+  background: #173a34;
+}
+
+.message.erreur {
+  background: #4a2a20;
+}
+
+.discret {
+  color: var(--discret);
+  font-size: 0.9rem;
+}
+
+.fiches,
+.points {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.fiches li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid #24303a;
+}
+
+.fiches li:first-child {
+  border-top: 0;
+}
+
+.fiches strong,
+.fiches small {
+  display: block;
+}
+
+.fiches small {
+  color: var(--discret);
+}
+
+/* --- Statuts --- */
+
+.compteurs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin: 0.5rem 0 0.75rem;
+}
+
+.compteur {
+  font: inherit;
+  color: var(--texte);
+  background: #202a32;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  padding: 0.5rem 0.25rem;
+  min-height: 60px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.compteur strong {
+  font-size: 1.3rem;
+}
+
+.compteur span {
+  font-size: 0.75rem;
+  color: var(--discret);
+}
+
+.compteur.actif {
+  border-color: currentColor;
+}
+
+.filtres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.choix {
+  flex: 1 1 8rem;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  color: var(--discret);
+}
+
+.choix select {
+  font: inherit;
+  font-size: 1rem;
+  color: var(--texte);
+  background: #202a32;
+  border: 0;
+  border-radius: 10px;
+  padding: 0.55rem;
+  margin-top: 0.2rem;
+  min-height: 44px;
+}
+
+.points li {
+  padding: 0.65rem 0;
+  border-top: 1px solid #24303a;
+}
+
+.ligne-point {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.points p {
+  margin: 0.3rem 0 0;
+}
+
+.resume {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.details p {
+  color: var(--discret);
+  padding-left: 0.75rem;
+  border-left: 2px solid #24303a;
+}
+
+.details small {
+  display: block;
+  margin-top: 0.4rem;
+  color: var(--discret);
+}
+
+.pastille {
+  font-size: 0.72rem;
+  font-weight: 600;
+  border-radius: 6px;
+  padding: 0.1rem 0.45rem;
+  background: #202a32;
+}
+
+.statut-valide { color: #5fc48a; }
+.statut-a-confirmer { color: #e0c24f; }
+.statut-ouvert { color: #e0a84f; }
+.statut-idee { color: #8fa8ff; }
+.statut-obsolete { color: #e06f5f; }
+.statut-sans-statut { color: var(--discret); }
+
+.pastille.pilier {
+  color: #06201c;
+  background: var(--accent);
+}
+
+footer p {
+  margin: 0 0 0.25rem;
+}
