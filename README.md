@@ -1,6 +1,6 @@
-# ocemeo-ecriture
+# Le Fil (ocemeo-ecriture)
 
-Outil d'écriture d'Ocemeo : une PWA qui lit des fiches scénario en Markdown, sur téléphone, hors connexion.
+Le Fil, l'outil d'écriture d'Ocemeo : une PWA qui lit des fiches scénario en Markdown, sur téléphone, hors connexion.
 
 **Ce dépôt ne contient que l'appli, vide de tout contenu.** Les fiches sont importées dans l'appli et restent sur le téléphone. L'appli n'envoie rien nulle part : aucun suivi, aucun rapport d'erreurs.
 

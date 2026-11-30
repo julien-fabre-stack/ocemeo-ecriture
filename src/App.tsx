@@ -214,8 +214,8 @@ export default function App() {
       <main className="ecran">
         <header className="entete">
           <div>
-            <h1>Ocemeo</h1>
-            <p className="sous-titre">Outil d’écriture</p>
+            <h1>Le Fil</h1>
+            <p className="sous-titre">Ocemeo · outil d’écriture</p>
           </div>
           <button className="bouton principal" onClick={() => champ.current?.click()}>
             Importer
