@@ -1,19 +1,16 @@
 import { useMemo, useState } from 'react'
 import { compterParStatut, filtrerPoints, optionsDeFiltre, texteLisible, TOUS_STATUTS } from './filtres'
+import type { Index } from './graphe'
+import Pastilles, { classeStatut as classe, ETIQUETTES } from './Pastilles'
 import type { Point, Statut } from './parseur'
 
-const ETIQUETTES: Record<Statut, string> = {
-  validé: 'Validé',
-  'à confirmer': 'À confirmer',
-  ouvert: 'Ouvert',
-  idée: 'Idée',
-  obsolète: 'Obsolète',
-  'sans statut': 'Sans statut',
+interface Props {
+  points: Point[]
+  index: Index
+  voirImpact: (id: string) => void
 }
 
-const classe = (s: Statut) => 'statut-' + s.replace(/\s/g, '-').normalize('NFD').replace(/[̀-ͯ]/g, '')
-
-export default function EcranStatuts({ points }: { points: Point[] }) {
+export default function EcranStatuts({ points, index, voirImpact }: Props) {
   const [statuts, setStatuts] = useState<Statut[]>([])
   const [fiche, setFiche] = useState('')
   const [arc, setArc] = useState('')
@@ -86,10 +83,7 @@ export default function EcranStatuts({ points }: { points: Point[] }) {
           const deplie = ouvert === cle
           return (
             <li key={cle} onClick={() => setOuvert(deplie ? null : cle)}>
-              <div className="ligne-point">
-                <span className={`pastille ${classe(p.statut)}`}>{ETIQUETTES[p.statut]}</span>
-                {p.pilier && <span className="pastille pilier">Pilier</span>}
-              </div>
+              <Pastilles point={p} />
               <p className={deplie ? '' : 'resume'}>{texteLisible(p.texte)}</p>
               {deplie && (
                 <div className="details">
@@ -102,6 +96,19 @@ export default function EcranStatuts({ points }: { points: Point[] }) {
                       .join(' · ')}
                     {p.statutHerite && p.statut !== 'sans statut' && ' · statut hérité du titre'}
                   </small>
+                  {p.id && index.parId.get(p.id) === p && (
+                    <button
+                      className="bouton impact"
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        voirImpact(p.id!)
+                      }}
+                    >
+                      Impact : {index.citePar.get(p.id)?.length ?? 0} citation
+                      {(index.citePar.get(p.id)?.length ?? 0) > 1 ? 's' : ''} directe
+                      {(index.citePar.get(p.id)?.length ?? 0) > 1 ? 's' : ''} →
+                    </button>
+                  )}
                 </div>
               )}
             </li>
