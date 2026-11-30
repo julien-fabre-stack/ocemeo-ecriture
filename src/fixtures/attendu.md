@@ -6,8 +6,10 @@ Ce fichier sert de référence aux tests. Tout est fictif.
 
 - **Un point** = un élément de liste (puce ou numéro), ou un paragraphe qui porte un statut ou un `{#id}`.
 - **Un sous-élément** sans statut ni `{#id}` est un détail du point au-dessus, pas un point à part.
-- **Le statut** se lit au début : `[validé]`, `[validé le 30/11]` et `[validé comme base]` valent tous [validé].
+- **Le statut** est le premier trouvé sur la ligne : `[validé]`, `[validé le 30/11]` et `[validé comme base]` valent tous [validé].
+- **Tout ce qui précède le premier titre `##`** (titre de la fiche, légende) est ignoré.
 - **Sans statut propre**, un point prend celui du titre le plus proche qui en a un. Sinon : « sans statut ».
+- **Une ligne en gras seule** (`**Les pistes** [idée]`) sert de sous-titre jusqu'au prochain paragraphe ou titre.
 - **L'arc** vient du titre `## ... Arc X` ou de `Prologue`, `Ellipse`. **Le personnage** vient de `## Truby — Nom`.
 - **Héros et antagonistes** : `(héros)` ou `(antagoniste)` à la fin du titre Truby.
 
