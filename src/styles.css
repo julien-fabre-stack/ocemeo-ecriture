@@ -26,7 +26,7 @@ body {
   max-width: 40rem;
   margin: 0 auto;
   padding: calc(env(safe-area-inset-top) + 1.25rem) 1rem
-    calc(env(safe-area-inset-bottom) + 1.25rem);
+    calc(env(safe-area-inset-bottom) + 5.5rem);
 }
 
 h1 {
@@ -344,4 +344,191 @@ footer p {
 
 .problemes li {
   margin: 0.3rem 0;
+}
+
+/* --- Onglets --- */
+
+.onglets {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  background: rgba(15, 20, 24, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid #24303a;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.onglets button {
+  position: relative;
+  flex: 1;
+  font: inherit;
+  font-size: 0.7rem;
+  color: var(--discret);
+  background: none;
+  border: 0;
+  padding: 0.45rem 0 0.5rem;
+  min-height: 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+}
+
+.onglets button.actif {
+  color: var(--accent);
+}
+
+.onglets .icone {
+  font-size: 1.25rem;
+  line-height: 1.2;
+}
+
+.badge {
+  position: absolute;
+  top: 0.25rem;
+  left: calc(50% + 0.5rem);
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: #06201c;
+  background: var(--alerte);
+  border-radius: 999px;
+  padding: 0 0.35rem;
+}
+
+/* --- Prochaine tâche --- */
+
+.taches {
+  margin: 0;
+  padding-left: 1.3rem;
+}
+
+.taches li {
+  padding: 0.6rem 0;
+  border-top: 1px solid #24303a;
+}
+
+.taches li:first-child {
+  border-top: 0;
+}
+
+.taches .lien {
+  padding-left: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.priorite {
+  font-weight: 700;
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.priorite.p1 { color: #e06f5f; }
+.priorite.p2 { color: var(--alerte); }
+.priorite.p3 { color: #c59bff; }
+.priorite.p4 { color: #e0a84f; }
+.priorite.p5 { color: #e0c24f; }
+
+.raison {
+  font-weight: 600;
+  margin: 0.15rem 0 0.35rem !important;
+}
+
+/* --- Personnages --- */
+
+.jauge {
+  height: 6px;
+  background: #24303a;
+  border-radius: 3px;
+  overflow: hidden;
+  margin: 0.4rem 0 0.2rem;
+}
+
+.jauge span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.etape {
+  display: block;
+  font-size: 0.85rem;
+  margin-bottom: 0.25rem;
+}
+
+/* --- Carte --- */
+
+.zoom {
+  display: flex;
+  gap: 0.4rem;
+  align-items: flex-end;
+}
+
+.zoom .bouton {
+  min-width: 44px;
+  font-size: 1.2rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.graphe {
+  overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  margin: 0.75rem -1rem 0.5rem;
+  padding: 0 0.5rem;
+  max-height: 65vh;
+  border-top: 1px solid #24303a;
+  border-bottom: 1px solid #24303a;
+}
+
+.graphe svg {
+  display: block;
+}
+
+.arete {
+  fill: none;
+  stroke: #3a4a56;
+  stroke-width: 1.5;
+}
+
+.arete.active {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+}
+
+.estompee {
+  opacity: 0.2;
+}
+
+.noeud rect {
+  fill: #202a32;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.noeud text {
+  fill: var(--texte);
+  font-size: 12px;
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
+.noeud.pilier rect {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.noeud.pilier text {
+  fill: #06201c;
+  font-weight: 700;
+}
+
+.noeud.choisi rect {
+  stroke-width: 3.5;
+}
+
+.selection {
+  border-top: 1px solid #24303a;
+  padding-top: 0.5rem;
 }
