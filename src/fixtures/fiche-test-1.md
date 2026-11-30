@@ -11,7 +11,7 @@
 - Une histoire courte sur une île, en deux arcs : le port, puis la falaise.
 - **La tempête** [pilier] : une tempête coupe l'île du continent pendant trois jours. {#tempete}
 - **Le ton** [à confirmer] : sobre, sans mélo. {#ton}
-- Une ligne sans statut propre, qui hérite du [validé] de la section.
+- Une ligne sans statut propre, qui hérite du statut de la section.
 
 ## 2. Arc Port
 
@@ -37,6 +37,13 @@
 - **Le refuge** : une cabane en haut de la falaise. {#refuge}
 - **La montée** [validé comme base] : Elio grimpe de nuit, sans lumière.
 - **Le phare vu d'en haut** [à confirmer] : depuis [[refuge]], on voit [[phare-eteint]]. {#vue-phare}
+
+**Les pistes** [idée]
+- Une piste sans statut propre, qui hérite du statut du sous-titre en gras.
+
+Un paragraphe ordinaire ferme le sous-titre.
+
+- Une dernière ligne, qui reprend le statut de la section.
 
 ## Truby — Elio (héros)
 
