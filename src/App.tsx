@@ -282,7 +282,7 @@ export default function App() {
         </ul>
         <p className={stockage === 'persistant' ? 'ok' : 'attention'}>
           {stockage === 'persistant'
-            ? 'Stockage protégé. Rien ne sort de ce téléphone.'
+            ? 'Stockage protégé sur ce téléphone. L’appli lit ton dépôt privé, elle n’envoie rien.'
             : 'Stockage non garanti : ajoute l’appli à l’écran d’accueil.'}
         </p>
         <p className="discret">Version {__VERSION__}</p>
